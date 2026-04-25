@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR Admin — Điểm Danh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { 'primary-container':'#0052cc','primary':'#003d9b','error':'#ba1a1a','on-surface':'#101c2d','on-surface-variant':'#434654','outline':'#737685','outline-variant':'#c3c6d6','surface':'#f9f9ff' },
+      fontFamily: { body:['Inter','sans-serif'], status:['Space Grotesk','sans-serif'] }
+    }}}
+  </script>
+  <style>body { font-family:'Inter',sans-serif; background:#f9f9ff; }</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Top Nav -->
+<header class="sticky top-0 z-50 flex justify-between items-center px-6 h-16 bg-white border-b border-slate-200 shadow-sm">
+  <div class="flex items-center gap-3">
+    <a href="/" class="text-xl font-bold tracking-tight text-blue-700">Điểm danh</a>
+    <span class="text-slate-300">|</span>
+    <span class="text-sm font-semibold text-slate-500">HR Admin</span>
+  </div>
+  <a href="/" class="flex items-center gap-1 text-sm text-slate-500 hover:text-blue-700"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Về trang chính</a>
+</header>
+
+<div class="flex">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex flex-col fixed left-0 top-16 bottom-0 w-60 border-r border-slate-200 bg-slate-50 text-sm font-medium p-5">
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-white"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span></div>
+      <div><h2 class="text-blue-700 font-black text-base">HR Panel</h2><p class="text-[9px] text-slate-400 uppercase tracking-widest">Quản lý nhân sự</p></div>
+    </div>
+    <nav class="space-y-1">
+      <a href="javascript:void(0)" onclick="showTab('detail')" id="navDetail" class="admin-nav flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-blue-700 border-r-[3px] border-blue-700 rounded-l-lg">
+        <span class="material-symbols-outlined">fingerprint</span> Chấm công chi tiết</a>
+      <a href="javascript:void(0)" onclick="showTab('summary')" id="navSummary" class="admin-nav flex items-center gap-3 px-3 py-2.5 text-slate-500 hover:bg-slate-200/50 rounded-lg">
+        <span class="material-symbols-outlined">assessment</span> Tổng hợp tháng</a>
+      <a href="javascript:void(0)" onclick="showTab('config')" id="navConfig" class="admin-nav flex items-center gap-3 px-3 py-2.5 text-slate-500 hover:bg-slate-200/50 rounded-lg">
+        <span class="material-symbols-outlined">settings</span> Thiết lập công chuẩn</a>
+      <a href="javascript:void(0)" onclick="showTab('accounts')" id="navAccounts" class="admin-nav flex items-center gap-3 px-3 py-2.5 text-slate-500 hover:bg-slate-200/50 rounded-lg">
+        <span class="material-symbols-outlined">manage_accounts</span> Quản lý tài khoản</a>
+      <a href="javascript:void(0)" onclick="showTab('roles')" id="navRoles" class="admin-nav flex items-center gap-3 px-3 py-2.5 text-slate-500 hover:bg-slate-200/50 rounded-lg">
+        <span class="material-symbols-outlined">shield</span> Nhóm quyền</a>
+    </nav>
+    <div class="mt-auto">
+      <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-[10px] text-slate-400 mb-1">Tổng nhân viên</p>
+        <p id="totalEmp" class="text-lg font-bold text-slate-900">—</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="md:ml-60 flex-1 p-6 md:p-8 min-h-[calc(100vh-64px)]">
+
+    <!-- ═══ TAB: CHI TIẾT ═══ -->
+    <div id="tabDetail">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Chấm công chi tiết</h1>
+          <p class="text-slate-500 mt-1">Theo dõi lịch sử vào/ra của từng nhân viên theo ngày</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <div class="flex items-center bg-white border border-slate-200 rounded-lg px-3 py-2 gap-2 shadow-sm">
+            <span class="material-symbols-outlined text-slate-400 text-[18px]">calendar_today</span>
+            <input type="date" id="detailDate" class="border-0 text-sm focus:ring-0 p-0 bg-transparent" />
+          </div>
+          <select id="detailEmployee" class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm shadow-sm">
+            <option value="">Tất cả nhân viên</option>
+          </select>
+          <button onclick="loadDetail()" class="px-4 py-2 bg-primary-container text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-[18px]">search</span> Lọc
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-100">
+              <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nhân viên</th>
+              <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Giờ</th>
+              <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Loại</th>
+              <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center">Độ tin cậy</th>
+              <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">IP</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody" class="divide-y divide-slate-50"></tbody>
+        </table>
+        <div id="detailEmpty" class="text-center text-slate-400 py-12" style="display:none">Không có dữ liệu</div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: TỔNG HỢP ═══ -->
+    <div id="tabSummary" style="display:none">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Tổng hợp chấm công</h1>
+          <p class="text-slate-500 mt-1">Báo cáo hiệu suất làm việc toàn bộ nhân viên</p>
+        </div>
+        <div class="flex gap-3">
+          <select id="summaryMonth" class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm shadow-sm"></select>
+          <button onclick="loadSummary()" class="px-4 py-2 bg-primary-container text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors">Xem</button>
+        </div>
+      </div>
+      <!-- Stats -->
+      <div id="summaryStats" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8"></div>
+      <!-- Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+          <h2 class="text-lg font-bold">Bảng chi tiết nhân viên</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="bg-white border-b border-slate-100">
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nhân viên</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center">Công chuẩn</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center">Có mặt</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center">Đi muộn</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center">Tỷ lệ</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody" class="divide-y divide-slate-50"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: THIẾT LẬP CÔNG CHUẨN ═══ -->
+    <div id="tabConfig" style="display:none">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Thiết lập công chuẩn</h1>
+          <p class="text-slate-500 mt-1">Cấu hình số ngày công chuẩn cho từng tháng trong năm</p>
+        </div>
+        <div class="flex gap-3">
+          <input type="number" id="newYear" placeholder="VD: 2026" min="2020" max="2030" class="w-32 h-10 px-3 border border-slate-200 rounded-lg text-sm" />
+          <button onclick="addYear()" class="px-4 py-2 bg-primary-container text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-[18px]">add</span> Thêm năm
+          </button>
+        </div>
+      </div>
+      <div id="configList" class="space-y-6"></div>
+    </div>
+    <!-- ═══ TAB: NHÓM QUYỀN ═══ -->
+    <div id="tabRoles" style="display:none">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Nhóm quyền</h1>
+          <p class="text-slate-500 mt-1">Tạo và quản lý nhóm quyền truy cập hệ thống</p>
+        </div>
+        <button onclick="showAddRole()" class="px-4 py-2 bg-primary-container text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1">
+          <span class="material-symbols-outlined text-[18px]">add</span> Thêm nhóm quyền
+        </button>
+      </div>
+      <!-- Form thêm/sửa -->
+      <div id="roleForm" style="display:none" class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 mb-6">
+        <h3 id="roleFormTitle" class="text-lg font-bold mb-4">Thêm nhóm quyền</h3>
+        <input type="hidden" id="roleEditId" value="" />
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div><label class="text-xs font-medium text-slate-500 mb-1 block">Mã nhóm *</label><input type="text" id="roleCode" placeholder="VD: supervisor" class="w-full h-10 px-3 border border-slate-200 rounded-lg text-sm" /></div>
+          <div><label class="text-xs font-medium text-slate-500 mb-1 block">Tên nhóm *</label><input type="text" id="roleName" placeholder="VD: Giám sát" class="w-full h-10 px-3 border border-slate-200 rounded-lg text-sm" /></div>
+          <div><label class="text-xs font-medium text-slate-500 mb-1 block">Ghi chú</label><input type="text" id="roleNote" placeholder="Mô tả ngắn" class="w-full h-10 px-3 border border-slate-200 rounded-lg text-sm" /></div>
+        </div>
+        <div class="mb-4">
+          <label class="text-xs font-medium text-slate-500 mb-2 block">Quyền tương ứng</label>
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2" id="permCheckboxes"></div>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="saveRole()" class="px-5 py-2 bg-primary-container text-white rounded-lg text-sm font-semibold hover:bg-blue-700">Lưu</button>
+          <button onclick="hideRoleForm()" class="px-5 py-2 border border-slate-200 text-slate-600 rounded-lg text-sm hover:bg-slate-50">Hủy</button>
+        </div>
+        <div id="roleFormMsg" style="display:none" class="mt-3 text-sm text-center"></div>
+      </div>
+      <!-- Danh sách -->
+      <div id="rolesList" class="space-y-4"></div>
+    </div>
+
+    <!-- ═══ TAB: QUẢN LÝ TÀI KHOẢN ═══ -->
+    <div id="tabAccounts" style="display:none">
+      <div class="mb-8">
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Quản lý tài khoản</h1>
+        <p class="text-slate-500 mt-1">Gán nhóm quyền và quản lý mật khẩu nhân viên</p>
+      </div>
+      <div class="mb-6 flex gap-4 flex-wrap">
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-sm"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Nhân viên</div>
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-blue-50 rounded-lg text-sm text-blue-700"><span class="w-2 h-2 rounded-full bg-blue-500"></span> HR Admin</div>
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-purple-50 rounded-lg text-sm text-purple-700"><span class="w-2 h-2 rounded-full bg-purple-500"></span> Admin</div>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+          <h2 class="text-lg font-bold">Danh sách tài khoản</h2>
+          <span id="accountCount" class="text-sm text-slate-500"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="bg-white border-b border-slate-100">
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nhân viên</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Phòng ban</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nhóm quyền</th>
+                <th class="px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="accountsBody" class="divide-y divide-slate-50"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+var API = "";
+var WORK_DAYS = 22;
+
+function showTab(tab) {
+  document.getElementById("tabDetail").style.display = tab === "detail" ? "block" : "none";
+  document.getElementById("tabSummary").style.display = tab === "summary" ? "block" : "none";
+  document.getElementById("tabConfig").style.display = tab === "config" ? "block" : "none";
+  document.getElementById("tabAccounts").style.display = tab === "accounts" ? "block" : "none";
+  var rolesTab = document.getElementById("tabRoles"); if (rolesTab) rolesTab.style.display = tab === "roles" ? "block" : "none";
+  document.querySelectorAll(".admin-nav").forEach(function(a) {
+    a.className = "admin-nav flex items-center gap-3 px-3 py-2.5 text-slate-500 hover:bg-slate-200/50 rounded-lg";
+  });
+  var map = { detail: "navDetail", summary: "navSummary", config: "navConfig", accounts: "navAccounts", roles: "navRoles" };
+  var active = document.getElementById(map[tab]);
+  if (active) active.className = "admin-nav flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-blue-700 border-r-[3px] border-blue-700 rounded-l-lg";
+  if (tab === "summary") loadSummary();
+  if (tab === "detail") loadDetail();
+  if (tab === "config") loadConfig();
+  if (tab === "accounts") loadAccounts();
+  if (tab === "roles") loadRoles();
+}
+
+// ── CHI TIẾT ──
+async function loadDetail() {
+  var date = document.getElementById("detailDate").value;
+  var empId = document.getElementById("detailEmployee").value;
+  var url = API + "/api/attendance/detail?date=" + date;
+  if (empId) url += "&employee_id=" + empId;
+  try {
+    var res = await fetch(url);
+    var records = await res.json();
+    var tbody = document.getElementById("detailBody");
+    var empty = document.getElementById("detailEmpty");
+    if (!records.length) { tbody.innerHTML = ""; empty.style.display = "block"; return; }
+    empty.style.display = "none";
+    tbody.innerHTML = records.map(function(r) {
+      var isIn = r.type === "check_in";
+      var t = new Date(r.created_at);
+      var conf = r.confidence ? (r.confidence * 100).toFixed(1) : "—";
+      var confNum = r.confidence ? r.confidence * 100 : 0;
+      var initial = r.name ? r.name.charAt(0) : "?";
+      return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+        '<td class="px-6 py-4"><div class="flex items-center gap-3">' +
+          '<div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm">' + initial + '</div>' +
+          '<div><p class="text-sm font-semibold">' + r.name + '</p><p class="text-xs text-slate-500">' + (r.department || "—") + ' · #' + r.employee_id + '</p></div>' +
+        '</div></td>' +
+        '<td class="px-6 py-4 text-sm font-mono text-slate-600">' + t.toLocaleTimeString("vi-VN") + '</td>' +
+        '<td class="px-6 py-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ' +
+          (isIn ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800') + '">' +
+          '<span class="w-1.5 h-1.5 rounded-full ' + (isIn ? 'bg-green-500' : 'bg-orange-500') + '"></span>' +
+          (isIn ? 'Vào ca' : 'Tan ca') + '</span></td>' +
+        '<td class="px-6 py-4"><div class="flex items-center justify-center gap-2">' +
+          '<span class="text-sm font-bold ' + (confNum >= 80 ? 'text-blue-700' : 'text-amber-600') + '">' + conf + '%</span>' +
+          '<div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (confNum >= 80 ? 'bg-blue-600' : 'bg-amber-500') + '" style="width:' + conf + '%"></div></div>' +
+        '</div></td>' +
+        '<td class="px-6 py-4 text-xs text-slate-500 font-mono">' + (r.ip_address || "—") + '</td></tr>';
+    }).join("");
+  } catch(err) { console.error(err); }
+}
+async function loadSummary() {
+  var sel = document.getElementById("summaryMonth");
+  var parts = sel.value.split("-");
+  var month = parts[1]; var year = parts[0];
+  try {
+    // Lấy công chuẩn từ config
+    var cfgRes = await fetch(API + "/api/config/work-days/" + year + "/" + month);
+    var cfgData = await cfgRes.json();
+    var workDays = cfgData.work_days || WORK_DAYS;
+
+    var res = await fetch(API + "/api/attendance/summary?month=" + month + "&year=" + year);
+    var data = await res.json();
+    var totalEmp = data.length;
+    var totalPresent = 0; var totalLate = 0;
+    data.forEach(function(d) { totalPresent += parseInt(d.days_present || 0); totalLate += parseInt(d.late_count || 0); });
+    var avgRate = totalEmp > 0 ? Math.round((totalPresent / (totalEmp * workDays)) * 100) : 0;
+
+    document.getElementById("totalEmp").textContent = totalEmp;
+    document.getElementById("summaryStats").innerHTML =
+      '<div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 relative overflow-hidden group">' +
+        '<div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity"><span class="material-symbols-outlined text-5xl">verified_user</span></div>' +
+        '<p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Tỷ lệ chuyên cần</p>' +
+        '<h3 class="text-3xl font-bold text-blue-700">' + avgRate + '%</h3></div>' +
+      '<div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">' +
+        '<p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Tổng nhân viên</p>' +
+        '<h3 class="text-3xl font-bold">' + totalEmp + '</h3></div>' +
+      '<div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">' +
+        '<p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Ngày công chuẩn</p>' +
+        '<h3 class="text-3xl font-bold">' + workDays + '</h3></div>' +
+      '<div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">' +
+        '<p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Tổng đi muộn</p>' +
+        '<h3 class="text-3xl font-bold text-amber-600">' + totalLate + '</h3></div>';
+
+    var tbody = document.getElementById("summaryBody");
+    tbody.innerHTML = data.map(function(d) {
+      var present = parseInt(d.days_present || 0);
+      var late = parseInt(d.late_count || 0);
+      var absent = workDays - present;
+      var rate = Math.round((present / workDays) * 100);
+      var statusLabel = rate >= 95 ? "Xuất sắc" : rate >= 80 ? "Hoàn thành" : "Cần cải thiện";
+      var statusBg = rate >= 95 ? "bg-blue-100 text-blue-800" : rate >= 80 ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800";
+      var initial = d.name ? d.name.charAt(0) : "?";
+      return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+        '<td class="px-6 py-4"><div class="flex items-center gap-3">' +
+          '<div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm">' + initial + '</div>' +
+          '<div><p class="text-sm font-semibold">' + d.name + '</p><p class="text-xs text-slate-500">' + (d.department || "—") + ' · #' + d.id + '</p></div>' +
+        '</div></td>' +
+        '<td class="px-6 py-4 text-center">' + workDays + '</td>' +
+        '<td class="px-6 py-4 text-center font-medium">' + present + '</td>' +
+        '<td class="px-6 py-4 text-center text-amber-600">' + late + '</td>' +
+        '<td class="px-6 py-4 text-center"><span class="font-semibold ' + (rate >= 80 ? 'text-blue-700' : 'text-red-600') + '">' + rate + '%</span></td>' +
+        '<td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ' + statusBg + '">' + statusLabel + '</span></td></tr>';
+    }).join("");
+  } catch(err) { console.error(err); }
+}
+
+// ── THIẾT LẬP CÔNG CHUẨN ──
+async function loadConfig() {
+  try {
+    var res = await fetch(API + "/api/config/work-days");
+    var configs = await res.json();
+    var el = document.getElementById("configList");
+    if (!configs.length) { el.innerHTML = '<p class="text-center text-slate-400 py-12">Chưa có cấu hình. Thêm năm mới để bắt đầu.</p>'; return; }
+    var monthNames = ["Tháng 1","Tháng 2","Tháng 3","Tháng 4","Tháng 5","Tháng 6","Tháng 7","Tháng 8","Tháng 9","Tháng 10","Tháng 11","Tháng 12"];
+    el.innerHTML = configs.map(function(c) {
+      var inputs = "";
+      for (var i = 1; i <= 12; i++) {
+        var val = c["month_" + i] || 22;
+        inputs += '<div class="flex flex-col items-center">' +
+          '<label class="text-[10px] font-semibold text-slate-400 uppercase mb-1">T' + i + '</label>' +
+          '<input type="number" id="cfg_' + c.year + '_' + i + '" value="' + val + '" min="0" max="31" ' +
+          'class="w-14 h-10 text-center border border-slate-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent" />' +
+        '</div>';
+      }
+      return '<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">' +
+        '<div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">' +
+          '<div class="flex items-center gap-3">' +
+            '<span class="material-symbols-outlined text-blue-700">calendar_month</span>' +
+            '<h3 class="text-lg font-bold">Năm ' + c.year + '</h3>' +
+          '</div>' +
+          '<div class="flex gap-2">' +
+            '<button onclick="saveYear(' + c.year + ')" class="px-4 py-2 bg-primary-container text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1">' +
+              '<span class="material-symbols-outlined text-[16px]">save</span> Lưu</button>' +
+            '<button onclick="deleteYear(' + c.year + ')" class="px-3 py-2 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50 transition-colors">' +
+              '<span class="material-symbols-outlined text-[16px]">delete</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-6"><div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-3">' + inputs + '</div>' +
+          '<div class="mt-4 flex items-center gap-2 text-sm text-slate-500">' +
+            '<span class="material-symbols-outlined text-[16px]">info</span>' +
+            '<span>Tổng: <strong id="total_' + c.year + '">' + calcTotal(c) + '</strong> ngày công/năm</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  } catch(err) { console.error(err); }
+}
+
+function calcTotal(c) {
+  var t = 0;
+  for (var i = 1; i <= 12; i++) t += parseInt(c["month_" + i] || 0);
+  return t;
+}
+
+async function addYear() {
+  var yearInput = document.getElementById("newYear");
+  var year = parseInt(yearInput.value);
+  if (!year || year < 2020 || year > 2030) { alert("Năm không hợp lệ (2020-2030)"); return; }
+  try {
+    var months = [22,20,23,22,22,22,23,22,22,23,22,22];
+    var res = await fetch(API + "/api/config/work-days", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ year: year, months: months })
+    });
+    if (!res.ok) { var e = await res.json(); alert(e.error); return; }
+    yearInput.value = "";
+    loadConfig();
+  } catch(err) { alert("Lỗi: " + err.message); }
+}
+
+async function saveYear(year) {
+  var months = [];
+  for (var i = 1; i <= 12; i++) {
+    var input = document.getElementById("cfg_" + year + "_" + i);
+    months.push(parseInt(input.value) || 22);
+  }
+  try {
+    var res = await fetch(API + "/api/config/work-days", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ year: year, months: months })
+    });
+    if (!res.ok) { var e = await res.json(); alert(e.error); return; }
+    // Update total
+    var total = 0; months.forEach(function(m) { total += m; });
+    var totalEl = document.getElementById("total_" + year);
+    if (totalEl) totalEl.textContent = total;
+    // Flash save confirmation
+    alert("Đã lưu cấu hình năm " + year);
+  } catch(err) { alert("Lỗi: " + err.message); }
+}
+
+async function deleteYear(year) {
+  if (!confirm("Xóa cấu hình năm " + year + "?")) return;
+  try {
+    await fetch(API + "/api/config/work-days/" + year, { method: "DELETE" });
+    loadConfig();
+  } catch(err) { alert("Lỗi: " + err.message); }
+}
+
+// ── NHÓM QUYỀN ──
+var ALL_PERMISSIONS = [
+  { key: "attendance", label: "Chấm công" },
+  { key: "personal_history", label: "Lịch sử cá nhân" },
+  { key: "personal_dashboard", label: "Tổng quan cá nhân" },
+  { key: "change_password", label: "Đổi mật khẩu" },
+  { key: "hr_detail", label: "HR: Chi tiết chấm công" },
+  { key: "hr_summary", label: "HR: Tổng hợp tháng" },
+  { key: "hr_config", label: "HR: Thiết lập công chuẩn" },
+  { key: "manage_accounts", label: "Quản lý tài khoản" },
+  { key: "manage_roles", label: "Quản lý nhóm quyền" },
+  { key: "manage_employees", label: "Quản lý nhân viên" }
+];
+
+function renderPermCheckboxes(selected) {
+  var el = document.getElementById("permCheckboxes");
+  el.innerHTML = ALL_PERMISSIONS.map(function(p) {
+    var checked = selected && selected.indexOf(p.key) >= 0 ? " checked" : "";
+    return '<label class="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 text-sm">' +
+      '<input type="checkbox" value="' + p.key + '" class="perm-cb rounded border-slate-300 text-blue-600 focus:ring-blue-500"' + checked + ' />' +
+      '<span>' + p.label + '</span></label>';
+  }).join("");
+}
+
+function showAddRole() {
+  document.getElementById("roleEditId").value = "";
+  document.getElementById("roleCode").value = "";
+  document.getElementById("roleCode").disabled = false;
+  document.getElementById("roleName").value = "";
+  document.getElementById("roleNote").value = "";
+  document.getElementById("roleFormTitle").textContent = "Thêm nhóm quyền";
+  renderPermCheckboxes([]);
+  document.getElementById("roleForm").style.display = "block";
+  document.getElementById("roleFormMsg").style.display = "none";
+}
+
+function editRole(id, code, name, note, perms) {
+  document.getElementById("roleEditId").value = id;
+  document.getElementById("roleCode").value = code;
+  document.getElementById("roleCode").disabled = true;
+  document.getElementById("roleName").value = name;
+  document.getElementById("roleNote").value = note || "";
+  document.getElementById("roleFormTitle").textContent = "Sửa nhóm quyền: " + name;
+  renderPermCheckboxes(perms);
+  document.getElementById("roleForm").style.display = "block";
+  document.getElementById("roleFormMsg").style.display = "none";
+}
+
+function hideRoleForm() {
+  document.getElementById("roleForm").style.display = "none";
+}
+
+function getSelectedPerms() {
+  var perms = [];
+  document.querySelectorAll(".perm-cb:checked").forEach(function(cb) { perms.push(cb.value); });
+  return perms;
+}
+
+async function saveRole() {
+  var editId = document.getElementById("roleEditId").value;
+  var code = document.getElementById("roleCode").value.trim();
+  var name = document.getElementById("roleName").value.trim();
+  var note = document.getElementById("roleNote").value.trim();
+  var perms = getSelectedPerms();
+  var msgEl = document.getElementById("roleFormMsg");
+  if (!code || !name) { msgEl.textContent = "Nhập mã nhóm và tên"; msgEl.className = "mt-3 text-sm text-center text-red-600"; msgEl.style.display = "block"; return; }
+  try {
+    var url, method;
+    if (editId) { url = API + "/api/config/roles/" + editId; method = "PUT"; }
+    else { url = API + "/api/config/roles"; method = "POST"; }
+    var res = await fetch(url, {
+      method: method, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code, name: name, note: note, permissions: perms })
+    });
+    if (!res.ok) { var e = await res.json(); msgEl.textContent = e.error; msgEl.className = "mt-3 text-sm text-center text-red-600"; msgEl.style.display = "block"; return; }
+    hideRoleForm();
+    loadRoles();
+  } catch(err) { msgEl.textContent = "Lỗi: " + err.message; msgEl.className = "mt-3 text-sm text-center text-red-600"; msgEl.style.display = "block"; }
+}
+
+async function deleteRole(id, name) {
+  if (!confirm("Xóa nhóm quyền '" + name + "'?")) return;
+  try {
+    var res = await fetch(API + "/api/config/roles/" + id, { method: "DELETE" });
+    if (!res.ok) { var e = await res.json(); alert(e.error); return; }
+    loadRoles();
+  } catch(err) { alert("Lỗi: " + err.message); }
+}
+
+async function loadRoles() {
+  try {
+    var res = await fetch(API + "/api/config/roles");
+    var roles = await res.json();
+    var el = document.getElementById("rolesList");
+    if (!roles.length) { el.innerHTML = '<p class="text-center text-slate-400 py-12">Chưa có nhóm quyền</p>'; return; }
+    var permLabels = {};
+    ALL_PERMISSIONS.forEach(function(p) { permLabels[p.key] = p.label; });
+    el.innerHTML = roles.map(function(r) {
+      var perms = r.permissions || [];
+      var permTags = perms.map(function(p) {
+        return '<span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px] font-medium">' + (permLabels[p] || p) + '</span>';
+      }).join(" ");
+      if (!permTags) permTags = '<span class="text-slate-400 text-xs">Chưa gán quyền</span>';
+      var isDefault = ["employee", "hr_admin", "admin"].indexOf(r.code) >= 0;
+      var colorMap = { employee: "bg-slate-100 text-slate-700", hr_admin: "bg-blue-100 text-blue-800", admin: "bg-purple-100 text-purple-800" };
+      var badgeColor = colorMap[r.code] || "bg-emerald-100 text-emerald-800";
+      return '<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">' +
+        '<div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">' +
+          '<div class="flex items-center gap-3">' +
+            '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ' + badgeColor + '">' + r.code + '</span>' +
+            '<div><h3 class="text-base font-bold">' + r.name + '</h3>' +
+            (r.note ? '<p class="text-xs text-slate-500">' + r.note + '</p>' : '') + '</div>' +
+          '</div>' +
+          '<div class="flex gap-2">' +
+            '<button onclick=\'editRole(' + r.id + ',"' + r.code + '","' + r.name.replace(/"/g, '\\"') + '","' + (r.note || "").replace(/"/g, '\\"') + '",' + JSON.stringify(perms) + ')\' class="px-3 py-1.5 border border-slate-200 text-slate-600 rounded-lg text-xs hover:bg-slate-50 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">edit</span> Sửa</button>' +
+            (isDefault ? '' : '<button onclick="deleteRole(' + r.id + ',\'' + r.name.replace(/'/g, "\\'") + '\')" class="px-3 py-1.5 border border-red-200 text-red-600 rounded-lg text-xs hover:bg-red-50 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">delete</span> Xóa</button>') +
+          '</div>' +
+        '</div>' +
+        '<div class="px-6 py-4"><div class="flex flex-wrap gap-1.5">' + permTags + '</div></div>' +
+      '</div>';
+    }).join("");
+  } catch(err) { console.error(err); }
+}
+
+// ── QUẢN LÝ TÀI KHOẢN ──
+async function loadAccounts() {
+  try {
+    var rolesRes = await fetch(API + "/api/config/roles");
+    var roles = await rolesRes.json();
+    var res = await fetch(API + "/api/employees/accounts");
+    var data = await res.json();
+    document.getElementById("accountCount").textContent = data.length + " tài khoản";
+    var tbody = document.getElementById("accountsBody");
+    tbody.innerHTML = data.map(function(d) {
+      var role = d.role || "employee";
+      var initial = d.name ? d.name.charAt(0) : "?";
+      var options = roles.map(function(r) {
+        return '<option value="' + r.code + '"' + (role === r.code ? " selected" : "") + '>' + r.name + '</option>';
+      }).join("");
+      return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+        '<td class="px-6 py-4"><div class="flex items-center gap-3">' +
+          '<div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm">' + initial + '</div>' +
+          '<div><p class="text-sm font-semibold">' + d.name + '</p><p class="text-xs text-slate-500">Mã NV: #' + d.id + '</p></div>' +
+        '</div></td>' +
+        '<td class="px-6 py-4 text-sm text-slate-600">' + (d.department || "—") + '</td>' +
+        '<td class="px-6 py-4">' +
+          '<select onchange="changeRole(' + d.id + ', this.value)" class="h-9 px-3 border border-slate-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500">' + options + '</select>' +
+        '</td>' +
+        '<td class="px-6 py-4 text-center">' +
+          '<button onclick="resetPassword(' + d.id + ', \'' + d.name.replace(/'/g, "\\'") + '\')" class="px-3 py-1.5 border border-slate-200 text-slate-600 rounded-lg text-xs hover:bg-slate-50 transition-colors" title="Reset về 123456">' +
+            '<span class="material-symbols-outlined text-[14px] align-middle">lock_reset</span> Reset MK</button>' +
+        '</td></tr>';
+    }).join("");
+  } catch(err) { console.error(err); }
+}
+
+async function changeRole(id, role) {
+  try {
+    var res = await fetch(API + "/api/employees/" + id + "/role", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: role })
+    });
+    if (!res.ok) { var e = await res.json(); alert(e.error); loadAccounts(); return; }
+    var data = await res.json();
+    // Brief visual feedback
+  } catch(err) { alert("Lỗi: " + err.message); }
+}
+
+async function resetPassword(id, name) {
+  if (!confirm("Reset mật khẩu của " + name + " về 123456?")) return;
+  try {
+    var res = await fetch(API + "/api/employees/" + id + "/reset-password", { method: "POST" });
+    if (!res.ok) { alert("Lỗi"); return; }
+    alert("Đã reset mật khẩu của " + name + " về 123456");
+  } catch(err) { alert("Lỗi: " + err.message); }
+}
+
+// ── INIT ──
+async function init() {
+  document.getElementById("detailDate").value = new Date().toISOString().split("T")[0];
+  // Month selector
+  var sel = document.getElementById("summaryMonth");
+  var now = new Date();
+  for (var i = 0; i < 12; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    var val = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    var label = "Tháng " + (d.getMonth() + 1) + "/" + d.getFullYear();
+    sel.innerHTML += '<option value="' + val + '">' + label + '</option>';
+  }
+  // Employee filter
+  try {
+    var res = await fetch(API + "/api/employees");
+    var emps = await res.json();
+    var empSel = document.getElementById("detailEmployee");
+    emps.forEach(function(e) { empSel.innerHTML += '<option value="' + e.id + '">' + e.name + '</option>'; });
+    document.getElementById("totalEmp").textContent = emps.length;
+  } catch(e) {}
+  loadDetail();
+}
+init();
+</script>
+</body>
+</html>
+
